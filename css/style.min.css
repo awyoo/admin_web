@@ -5,6 +5,19 @@
  * yinqi<3331653644@qq.com>
  -------------------------------------- */
 :root {
+
+
+	/*.mdi-bell-outline::after {*/
+	/*	content: "";*/
+	/*	position: absolute;*/
+	/*	top: 70%;*/
+	/*	right: 50%;*/
+	/*	width: 7px; !* 红点的宽度 *!*/
+	/*	height: 5px; !* 红点的高度 *!*/
+	/*	background-color: red; !* 背景颜色为红色 *!*/
+	/*	border-radius: 50%; !* 圆形 *!*/
+	/*	transform: translate(50%, -50%);*/
+	/*}*/
 	/*************************
 	 * 在这里对主要的配色做出定义
 	 ************************/
