@@ -3275,7 +3275,7 @@ hr.dropdown-divider {
  * 网站布局
  -------------------------------------- */
 body {
-    background-color: transparent;
+    /*background-color: transparent;*/
 }
 body.lyear-index {
     background-color: var(--bs-body-bg);
@@ -3541,7 +3541,7 @@ body.lyear-index {
 	cursor: pointer;
 	display: block;
 	height: var(--header-height);
-	padding: 15px 10px;
+	padding: 10px 10px;
 }
 
 /* 头像菜单 */

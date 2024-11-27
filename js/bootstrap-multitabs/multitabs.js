@@ -113,12 +113,14 @@ if (typeof jQuery === "undefined") {
             '    </nav>' +
             '    <div class="mt-nav mt-nav-tools-right">' +
             '      <ul  class="nav {nav-tabs}">' +
+            //新增刷新按钮
+            '        <li class="nav-item tab-reload"><a class="nav-link"><i class="mdi mdi-reload"></i></a></li>' +
             '        <li class="nav-item mt-move-right"><a class="nav-link"><i class="mdi mdi-skip-forward"></i></a></li>' +
             '        <li class="nav-item mt-dropdown dropdown">' +
             '          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{dropdown}<span class="caret"></span></a>' +
             '          <ul role="menu" class="dropdown-menu dropdown-menu-right">' +
-            '            <li class="mt-show-actived-tab"><a class="dropdown-item">{showActivedTab}</a></li>' +
-            '            <li class="dropdown-divider"></li>' +
+            // '            <li class="mt-show-actived-tab"><a class="dropdown-item">{showActivedTab}</a></li>' +
+            // '            <li class="dropdown-divider"></li>' +
             '            <li class="mt-close-all-tabs"><a class="dropdown-item">{closeAllTabs}</a></li>' +
             '            <li class="mt-close-other-tabs"><a class="dropdown-item">{closeOtherTabs}</a></li>' +
             '          </ul>' +
@@ -223,6 +225,7 @@ if (typeof jQuery === "undefined") {
 
         /**
          * Create tab pane
+         * 创建一个窗口
          * @param param
          * @param index
          * @returns {*|{}}
@@ -237,6 +240,7 @@ if (typeof jQuery === "undefined") {
 
         /**
          * get tab pane html
+         * 获取窗口的html
          * @param param
          * @param index
          * @returns {string}
@@ -259,6 +263,7 @@ if (typeof jQuery === "undefined") {
 
         /**
          * create nav tab
+         * 创建一个导航栏窗口
          * @param param
          * @param index
          * @returns {*|{}}
@@ -465,11 +470,92 @@ if (typeof jQuery === "undefined") {
             return self;
         },
 
-        /**
+        /** 关闭右侧菜单
          * close navTab
          * @param navTab
          * @return self     Chain structure.
          */
+        closeRight: function (navTab) {
+            var self = this,
+                $el = self.$element,
+                $navTab = self._getNavTab(navTab),
+                $navTabLi = $navTab.parent('li'),
+                $tabPane = self._getTabPane($navTab),
+                $nextTabs;
+
+            if (!$navTabLi.length || !$tabPane.length) {
+                return self; // 如果当前标签不存在，直接返回
+            }
+
+            // 获取当前标签页右侧的所有标签
+            $nextTabs = $navTabLi.nextAll('li');
+
+            // 遍历右侧标签并关闭
+            $nextTabs.each(function () {
+                var $tab = $(this).find('a');
+                if ($tab.attr('data-type') === 'main') {
+                    return true; // 继续遍历下一个标签
+                }
+                self._delStorage($tab.attr('data-id')); // 从 sessionStorage 中移除该标签
+                self._getTabPane($tab).remove(); // 移除 tab 内容
+                $(this).remove(); // 移除导航栏中的标签
+            });
+
+            // 如果当前标签页是活动标签，激活右侧标签（如果有）
+            if ($navTabLi.find('a').hasClass("active")) {
+                var $nextLi = $navTabLi.next("li:first");
+                if ($nextLi.length) {
+                    self.active($nextLi);
+                    self.activeMenu($nextLi.find('a'));
+                }
+            }
+
+            $('.mt-tab-content').trigger('removeNode');
+            return self;
+        },
+
+        /**
+         * 关闭左侧菜单
+         */
+        closeLeft: function (navTab) {
+            var self = this,
+                $el = self.$element,
+                $navTab = self._getNavTab(navTab),
+                $navTabLi = $navTab.parent('li'),
+                $tabPane = self._getTabPane($navTab),
+                $prevTabs;
+
+            if (!$navTabLi.length || !$tabPane.length) {
+                return self; // 如果当前标签不存在，直接返回
+            }
+
+            // 获取当前标签页左侧的所有标签
+            $prevTabs = $navTabLi.prevAll('li');
+
+            // 遍历左侧标签并关闭
+            $prevTabs.each(function () {
+                var $tab = $(this).find('a');
+                if ($tab.attr('data-type') === 'main') {
+                    return true; // 继续遍历下一个标签
+                }
+                self._delStorage($tab.attr('data-id')); // 从 sessionStorage 中移除该标签
+                self._getTabPane($tab).remove(); // 移除 tab 内容
+                $(this).remove(); // 移除导航栏中的标签
+            });
+
+            // 如果当前标签页是活动标签，激活左侧标签（如果有）
+            // if ($navTabLi.find('a').hasClass("active")) {
+            //     var $prevLi = $navTabLi.prev("li:first");
+            //     if ($prevLi.length) {
+            //         self.active($prevLi);
+            //         self.activeMenu($prevLi.find('a'));
+            //     }
+            // }
+
+            $('.mt-tab-content').trigger('removeNode');
+            return self;
+        },
+
         close: function (navTab) {
             var self = this,
                 $tabPane;
@@ -490,7 +576,7 @@ if (typeof jQuery === "undefined") {
                 if ($nextLi.length) {
                     self.active($nextLi);
                     self.activeMenu($nextLi.find('a'));
-                //} else if ($prevLi.size()) {
+                    //} else if ($prevLi.size()) {
                 } else if ($prevLi.length) {
                     self.active($prevLi);
                     self.activeMenu($prevLi.find('a'));
@@ -502,7 +588,6 @@ if (typeof jQuery === "undefined") {
             $('.mt-tab-content').trigger('removeNode');
             return self;
         },
-
         /**
          * close others tab
          * @return self     Chain structure.
@@ -532,6 +617,22 @@ if (typeof jQuery === "undefined") {
             }
             $el.navPanelList.css("margin-left", "0");
             $('.mt-tab-content').trigger('removeNode');
+            return self;
+        },
+
+
+        newTab: function (navTab) {
+            var self = this;
+            var $navTab = self._getNavTab(navTab);
+            window.open($navTab.attr('data-url'));
+        },
+
+        full: function (navTab) {
+            var self = this;
+            var $navTab = self._getNavTab(navTab);
+            var $tabPane = self._getTabPane($navTab); // 获取对应的内容区域
+            var currentId = $navTab.attr('data-id');
+            $tabPane.fullScreen(true)
             return self;
         },
 
@@ -648,7 +749,7 @@ if (typeof jQuery === "undefined") {
                 .replace(/\{nav-tabs\}/g, options.nav.style)
                 .replace(/\{backgroundColor\}/g, options.nav.backgroundColor)
                 .replace('{dropdown}', options.language.nav.dropdown)
-                .replace('{showActivedTab}', options.language.nav.showActivedTab)
+                // .replace('{showActivedTab}', options.language.nav.showActivedTab)
                 .replace('{closeAllTabs}', options.language.nav.closeAllTabs)
                 .replace('{closeOtherTabs}', options.language.nav.closeOtherTabs)
             );
@@ -708,6 +809,11 @@ if (typeof jQuery === "undefined") {
             }
             return self;
         },
+
+        // 刷新当前页 TODO
+        refreshTab: function() {
+
+    },
 
         /**
          * bind action
@@ -794,47 +900,63 @@ if (typeof jQuery === "undefined") {
                     param    = $navTab.length ? self._getParam($navTab) : {};
                 
                 var menuData = [
-                  {text: '刷新', onclick: function(){
-                      var tempTabPane = $($tabPane);
-                      
-                      if (tempTabPane.is('iframe')) {
-                          var activeTab = $el.navPanelList.find('li a.active');
-                          if (activeTab.data('id') == param.did) {
-                              $('#lyear-loading').fadeIn('fast', function () {
-                                  tempTabPane.attr('src', param.url);
-                              });
-                          } else {
-                              tempTabPane.attr('src', param.url);
-                          }
-                      } else {
-                          $.ajax({
-                              url: param.url,
-                              dataType: "html",
-                              success: function (callback) {
-                                  tempTabPane.html(self.options.content.ajax.success(callback));
-                              },
-                              error: function (callback) {
-                                  tempTabPane.html(self.options.content.ajax.error(callback));
-                              }
-                          });
-                      }
-                      menu.hide();
-                      
-                      return false;
-                  }}
+                  // {text: '刷新', onclick: function(){
+                  //     var tempTabPane = $($tabPane);
+                  //
+                  //     if (tempTabPane.is('iframe')) {
+                  //         var activeTab = $el.navPanelList.find('li a.active');
+                  //         if (activeTab.data('id') == param.did) {
+                  //             $('#lyear-loading').fadeIn('fast', function () {
+                  //                 tempTabPane.attr('src', param.url);
+                  //             });
+                  //         } else {
+                  //             tempTabPane.attr('src', param.url);
+                  //         }
+                  //     } else {
+                  //         $.ajax({
+                  //             url: param.url,
+                  //             dataType: "html",
+                  //             success: function (callback) {
+                  //                 tempTabPane.html(self.options.content.ajax.success(callback));
+                  //             },
+                  //             error: function (callback) {
+                  //                 tempTabPane.html(self.options.content.ajax.error(callback));
+                  //             }
+                  //         });
+                  //     }
+                  //     menu.hide();
+                  //
+                  //     return false;
+                  // }}
                 ];
                 
                 var param = self._getParam($navTab);
                 if (param.type !== 'main') {
                     menuData.push(
-                        {text: '关闭', onclick: function(){
+                        {text: '关闭当前', onclick: function(){
                             self.close($navTab);
                             menu.hide();
                             return false;
                         }}
                     );
+
+                    menuData.push(
+                        {text: '关闭左侧', onclick: function(){
+                                self.closeLeft($navTab);
+                                menu.hide();
+                                return false;
+                            }}
+                    );
+
+                    menuData.push(
+                        {text: '关闭右侧', onclick: function(){
+                                self.closeRight($navTab);
+                                menu.hide();
+                                return false;
+                            }}
+                    );
                 }
-                
+
                 menuData.push(
                     {text: '关闭其他', onclick: function(){
                        self.closeOthers($navTab.data('index'));
@@ -842,7 +964,22 @@ if (typeof jQuery === "undefined") {
                        return false;
                     }}
                 );
-                
+
+                menuData.push(
+                    {text: '全屏打开', onclick: function(){
+                            self.full($navTab);
+                            return false;
+                        }}
+                );
+
+
+                menuData.push(
+                    {text: '新窗口打开', onclick: function(){
+                            self.newTab($navTab);
+                            return false;
+                        }}
+                );
+
                 var l = menuData.length, i;
                 
                 for (i = 0; i < l; i++) {
@@ -928,6 +1065,11 @@ if (typeof jQuery === "undefined") {
             //move right
             handler($el.nav, 'click', '.mt-move-right', function () {
                 self.moveRight();
+                return false; //Avoid possible BUG
+            });
+            //刷新 TODO
+            handler($el.nav, 'click', '.tab-reload', function () {
+                self.refreshTab($el.nav);
                 return false; //Avoid possible BUG
             });
             //show actived tab
@@ -1098,6 +1240,7 @@ if (typeof jQuery === "undefined") {
 
         /**
          * get tab-pane from tab
+         * 获取选项卡窗口
          * @param tab
          * @returns {*}
          * @private
@@ -1291,9 +1434,9 @@ if (typeof jQuery === "undefined") {
             nav: {
                 title: 'Tab', //default tab's tittle
                 dropdown: '<i class="mdi mdi-menu"></i>', //right tools dropdown name
-                showActivedTab: '显示当前选项卡', //show active tab
-                closeAllTabs: '关闭所有标签页', //close all tabs
-                closeOtherTabs: '关闭其他标签页', //close other tabs
+                // showActivedTab: '显示当前选项卡', //show active tab
+                closeAllTabs: '关闭所有标签', //close all tabs
+                closeOtherTabs: '关闭其他标签', //close other tabs
             }
         }
     };

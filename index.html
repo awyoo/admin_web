@@ -266,9 +266,7 @@
                     <li class="dropdown dropdown-notice">
                <span data-bs-toggle="dropdown" class="position-relative icon-item icon-container">
               <i class="mdi mdi-bell-outline fs-5"></i>
-              <span class="position-absolute translate-middle badge bg-danger">90</span>
-
-               </span>
+              <span class="position-absolute translate-middle badge bg-danger">90</span></span>
                         <!--            <span data-bs-toggle="dropdown" class="position-relative icon-item">-->
                         <!--              <i class="mdi mdi-bell-outline fs-5"></i>-->
                         <!--              <span class="position-absolute translate-middle badge bg-danger">9</span>-->
@@ -307,6 +305,18 @@
                         </div>
                     </li>
                     <!--End 顶部消息部分-->
+                    <!--全屏-->
+                       <span class="icon-item fullScreen" id="fullScreen">
+                            <i class="mdi mdi-arrow-all mdi-rotate-45 fs-5"></i>
+                       </span>
+
+                    <!--锁屏 TODO-->
+                        <span class="icon-item">
+                            <i class="mdi mdi-shield-lock-outline fs-5"></i>
+                       </span>
+
+
+
                     <!--切换主题配色-->
                     <li class="dropdown dropdown-skin">
 		    <span data-bs-toggle="dropdown" class="icon-item">
@@ -488,6 +498,7 @@
                         </ul>
                     </li>
                     <!--End 切换主题配色-->
+
                     <!--个人头像内容-->
                     <li class="dropdown">
                         <a href="javascript:void(0)" data-bs-toggle="dropdown" class="dropdown-toggle">
@@ -544,8 +555,9 @@
 <script type="text/javascript" src="js/popper.min.js"></script>
 <script type="text/javascript" src="js/bootstrap.min.js"></script>
 <script type="text/javascript" src="js/perfect-scrollbar.min.js"></script>
-<script type="text/javascript" src="js/bootstrap-multitabs/multitabs.min.js"></script>
+<script type="text/javascript" src="js/bootstrap-multitabs/multitabs.js"></script>
 <script type="text/javascript" src="js/jquery.cookie.min.js"></script>
+<script type="text/javascript" src="js/jquery.fullscreen.js"></script>
 <script type="text/javascript" src="js/index.min.js"></script>
 <script type="text/javascript">
     $(document).ready(function (e) {
