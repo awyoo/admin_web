@@ -3394,19 +3394,21 @@ body.lyear-index {
 }
 
 .nav-drawer>.active>a {
-	background-color: rgba(var(--bs-dark-rgb), .0125);
+	background-color: rgba(var(--bs-dark-rgb), .015);
 	border-color: var(--bs-primary);
 }
 
 .nav-drawer>li.active>a {
-	background-color: rgba(var(--bs-dark-rgb), .0125) !important;
+	background-color: rgba(var(--bs-dark-rgb), .015) !important;
+	color: var(--bs-primary);
 }
 
 .nav-drawer>.active>a:hover,
 .nav-drawer>.active>a:focus,
 .nav-drawer>.active>a:active {
-	background-color: rgba(var(--bs-dark-rgb), .0125);
+	background-color: rgba(var(--bs-dark-rgb), .015);
 	border-color: var(--bs-primary);
+	/*color: var(--bs-primary);*/
 }
 
 .nav-drawer .nav-subnav>li.active>a,
