@@ -119,7 +119,7 @@ if (typeof jQuery === "undefined") {
             '        <li class="nav-item mt-dropdown dropdown">' +
             '          <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">{dropdown}<span class="caret"></span></a>' +
             '          <ul role="menu" class="dropdown-menu dropdown-menu-right">' +
-            // '            <li class="mt-show-actived-tab"><a class="dropdown-item">{showActivedTab}</a></li>' +
+            '            <li class="mt-show-actived-tab"><a class="dropdown-item">{showActivedTab}</a></li>' +
             // '            <li class="dropdown-divider"></li>' +
             '            <li class="mt-close-all-tabs"><a class="dropdown-item">{closeAllTabs}</a></li>' +
             '            <li class="mt-close-other-tabs"><a class="dropdown-item">{closeOtherTabs}</a></li>' +
@@ -631,9 +631,8 @@ if (typeof jQuery === "undefined") {
             var self = this;
             var $navTab = self._getNavTab(navTab);
             var $tabPane = self._getTabPane($navTab); // 获取对应的内容区域
-            var currentId = $navTab.attr('data-id');
-            $tabPane.fullScreen(true)
-            return self;
+            $tabPane.fullScreen(true);
+            return this;
         },
 
         /**
@@ -749,7 +748,7 @@ if (typeof jQuery === "undefined") {
                 .replace(/\{nav-tabs\}/g, options.nav.style)
                 .replace(/\{backgroundColor\}/g, options.nav.backgroundColor)
                 .replace('{dropdown}', options.language.nav.dropdown)
-                // .replace('{showActivedTab}', options.language.nav.showActivedTab)
+                .replace('{showActivedTab}', options.language.nav.showActivedTab)
                 .replace('{closeAllTabs}', options.language.nav.closeAllTabs)
                 .replace('{closeOtherTabs}', options.language.nav.closeOtherTabs)
             );
@@ -810,10 +809,37 @@ if (typeof jQuery === "undefined") {
             return self;
         },
 
-        // 刷新当前页 TODO
-        refreshTab: function() {
+        // 刷新当前页
+        refreshTab: function(nav) {
+            var self = this;
+            // 获取当前的 nav 和 tab 内容区域
+            var $navTab = self._getNavTab(nav.find('li a.active'));  // 获取当前激活的标签页
+            var $tabPane = self._getTabPane($navTab);
+            var param = self._getParam($navTab);  // 获取该标签页的参数
+            var tempTabPane = $($tabPane);
 
-    },
+            // 确保刷新时，判断当前标签页是 iframe 还是普通内容
+            if (tempTabPane.is('iframe')) {
+                // 如果是 iframe，刷新 iframe 的 src
+                $('#lyear-loading').fadeIn('fast', function () {
+                    tempTabPane.attr('src', param.url);  // 刷新 iframe 内容
+                });
+            } else {
+                // 如果是普通的内容区域，发起 AJAX 请求刷新
+                $.ajax({
+                    url: param.url,
+                    dataType: "html",
+                    success: function (callback) {
+                        tempTabPane.html(self.options.content.ajax.success(callback));  // 更新内容
+                    },
+                    error: function (callback) {
+                        tempTabPane.html(self.options.content.ajax.error(callback));  // 错误时显示错误信息
+                    }
+                });
+            }
+            return self;
+        },
+
 
         /**
          * bind action
@@ -900,34 +926,34 @@ if (typeof jQuery === "undefined") {
                     param    = $navTab.length ? self._getParam($navTab) : {};
                 
                 var menuData = [
-                  // {text: '刷新', onclick: function(){
-                  //     var tempTabPane = $($tabPane);
-                  //
-                  //     if (tempTabPane.is('iframe')) {
-                  //         var activeTab = $el.navPanelList.find('li a.active');
-                  //         if (activeTab.data('id') == param.did) {
-                  //             $('#lyear-loading').fadeIn('fast', function () {
-                  //                 tempTabPane.attr('src', param.url);
-                  //             });
-                  //         } else {
-                  //             tempTabPane.attr('src', param.url);
-                  //         }
-                  //     } else {
-                  //         $.ajax({
-                  //             url: param.url,
-                  //             dataType: "html",
-                  //             success: function (callback) {
-                  //                 tempTabPane.html(self.options.content.ajax.success(callback));
-                  //             },
-                  //             error: function (callback) {
-                  //                 tempTabPane.html(self.options.content.ajax.error(callback));
-                  //             }
-                  //         });
-                  //     }
-                  //     menu.hide();
-                  //
-                  //     return false;
-                  // }}
+                  {text: '刷新', onclick: function(){
+                      var tempTabPane = $($tabPane);
+
+                      if (tempTabPane.is('iframe')) {
+                          var activeTab = $el.navPanelList.find('li a.active');
+                          if (activeTab.data('id') == param.did) {
+                              $('#lyear-loading').fadeIn('fast', function () {
+                                  tempTabPane.attr('src', param.url);
+                              });
+                          } else {
+                              tempTabPane.attr('src', param.url);
+                          }
+                      } else {
+                          $.ajax({
+                              url: param.url,
+                              dataType: "html",
+                              success: function (callback) {
+                                  tempTabPane.html(self.options.content.ajax.success(callback));
+                              },
+                              error: function (callback) {
+                                  tempTabPane.html(self.options.content.ajax.error(callback));
+                              }
+                          });
+                      }
+                      menu.hide();
+
+                      return false;
+                  }}
                 ];
                 
                 var param = self._getParam($navTab);
@@ -1067,7 +1093,7 @@ if (typeof jQuery === "undefined") {
                 self.moveRight();
                 return false; //Avoid possible BUG
             });
-            //刷新 TODO
+            //刷新
             handler($el.nav, 'click', '.tab-reload', function () {
                 self.refreshTab($el.nav);
                 return false; //Avoid possible BUG
@@ -1075,17 +1101,17 @@ if (typeof jQuery === "undefined") {
             //show actived tab
             handler($el.nav, 'click', '.mt-show-actived-tab', function () {
                 self.showActive();
-                //return false; //Avoid possible BUG
+                return false; //Avoid possible BUG
             });
             //close all tabs
             handler($el.nav, 'click', '.mt-close-all-tabs', function () {
                 self.closeAll();
-                //return false; //Avoid possible BUG
+                return false; //Avoid possible BUG
             });
             //close other tabs
             handler($el.nav, 'click', '.mt-close-other-tabs', function () {
                 self.closeOthers();
-                //return false; //Avoid possible BUG
+                return false; //Avoid possible BUG
             });
 
             //fixed the nav-bar
@@ -1396,7 +1422,7 @@ if (typeof jQuery === "undefined") {
     $.fn.multitabs.defaults = {
         selector: '.multitabs', // selector text to trigger multitabs.
         iframe: false, // Global iframe mode, default is false, is the auto mode (for the self page, use ajax, and the external, use iframe)
-        cache: false, // 是否缓存当前打开的tab
+        cache: true, // 是否缓存当前打开的tab
         class: '', // class for whole multitabs
         type: 'info', // change the info content name, is not necessary to change.
         init: [],
@@ -1434,7 +1460,7 @@ if (typeof jQuery === "undefined") {
             nav: {
                 title: 'Tab', //default tab's tittle
                 dropdown: '<i class="mdi mdi-menu"></i>', //right tools dropdown name
-                // showActivedTab: '显示当前选项卡', //show active tab
+                showActivedTab: '显示当前标签', //show active tab
                 closeAllTabs: '关闭所有标签', //close all tabs
                 closeOtherTabs: '关闭其他标签', //close other tabs
             }
