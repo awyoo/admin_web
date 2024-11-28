@@ -2596,7 +2596,7 @@ hr.dropdown-divider {
 
 .nav-tabs .nav-link.active,
 .nav-tabs .nav-item.show .nav-link {
-	color: var(--bs-body-color);
+	color: var(--bs-primary);
 	background-color: var(--bs-white);
 	border-color: var(--bs-primary);
 }
